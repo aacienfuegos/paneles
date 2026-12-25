@@ -1,12 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { bd } from "@/nucleo/bd";
 import { hashToken } from "@/nucleo/tokens";
+import { EJEMPLO } from "@/modulos/guias/ejemplo";
 
 export const RUN = "8cc65d29-5a0b-450e-a4e5-632f0bf0308d";
 
 export function limpiar(): void {
   bd().exec(
-    "DELETE FROM compras_precios; DELETE FROM compras_historial; DELETE FROM compras_productos; DELETE FROM escrituras; DELETE FROM tokens;",
+    "DELETE FROM guias_historial; DELETE FROM guias_guias; DELETE FROM compras_precios; DELETE FROM compras_historial; DELETE FROM compras_productos; DELETE FROM escrituras; DELETE FROM tokens;",
   );
 }
 
@@ -64,4 +65,8 @@ export function observacion(cambios: Record<string, unknown> = {}): Record<strin
     nota: "Keepa, a ojo",
     ...cambios,
   };
+}
+
+export function guia(cambios: Record<string, unknown> = {}): Record<string, unknown> {
+  return { ...structuredClone(EJEMPLO), ...cambios };
 }
