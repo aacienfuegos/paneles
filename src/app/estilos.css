@@ -100,3 +100,83 @@ dd {
   stroke: var(--superficie);
   stroke-width: 2;
 }
+
+main {
+  overflow-wrap: anywhere;
+}
+
+.guias li {
+  margin: 0.5rem 0;
+}
+
+.guias span {
+  display: block;
+  color: var(--tinta-2);
+}
+
+.resumen {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.resumen th,
+.resumen td {
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.resumen td + td {
+  white-space: nowrap;
+}
+
+.resumen .visto a,
+.tramo.visto h2 {
+  color: var(--tinta-2);
+}
+
+.tramo {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: var(--superficie);
+}
+
+.tramo h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.tramo h3 {
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.lugar,
+.tiempo,
+.lista {
+  color: var(--tinta-2);
+}
+
+.lista {
+  margin-bottom: 0;
+  font-weight: 600;
+}
+
+.controles {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--borde);
+  background: var(--superficie);
+}
+
+.controles button {
+  min-height: 44px;
+  padding: 0 0.75rem;
+}
