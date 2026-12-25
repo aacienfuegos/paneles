@@ -1,4 +1,5 @@
 import { compras } from "@/modulos/compras";
+import { guias } from "@/modulos/guias";
 import type { Migracion } from "@/nucleo/bd";
 
 export interface Modulo {
@@ -7,4 +8,4 @@ export interface Modulo {
   readonly migraciones: readonly Migracion[];
 }
 
-export const MODULOS: readonly Modulo[] = [compras];
+export const MODULOS: readonly Modulo[] = [compras, guias];

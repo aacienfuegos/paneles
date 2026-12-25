@@ -52,6 +52,33 @@ grep -qi '^referrer-policy: no-referrer' /tmp/humo-cabeceras
 # Que Next.js aplica el nonce: todos los <script> de la página lo llevan.
 test "$(grep -o '<script' <<<"$pagina" | wc -l)" = "$(grep -oE '<script[^>]* nonce="[^"]+"' <<<"$pagina" | wc -l)"
 
+# Guías: su token, su API, sus páginas con la misma CSP que /compras y el worker que deja el uso sin red.
+token_guias=$(docker exec "$nombre" node scripts/tokens.mjs crear --agente humo-guias --paneles guias)
+test "$(curl -s -o /dev/null -w '%{http_code}' "$url/api/guias")" = 401
+test "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" "$url/api/guias")" = 403
+test "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token_guias" "$url/api/compras/productos")" = 403
+test "$(curl -s -o /dev/null -w '%{http_code}' -X PUT -H "Authorization: Bearer $token_guias" \
+  -H 'Content-Type: application/json' --data-binary @- "$url/api/guias/humo-guia" <<'JSON'
+{"tipo": "ciudad", "titulo": "Guía de humo", "ciudad": "Madrid", "fecha": "2026-12-03",
+ "tramos": [{"numero": 1, "titulo": "Puerta del Sol", "minutos": 10}],
+ "fuentes": [{"descripcion": "Wikipedia", "url": "https://es.wikipedia.org/wiki/Madrid", "consultada": "2026-12-03"}]}
+JSON
+)" = 201
+test "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token_guias" "$url/api/guias")" = 200
+csp() { grep -i '^content-security-policy:' "$1" | sed -E "s/'nonce-[^']+'/'nonce-X'/" | tr -d '\r'; }
+for ruta in /guias /guias/humo-guia; do
+  pagina=$(curl -fsS -D /tmp/humo-cabeceras-guias "$url$ruta")
+  grep -q 'Guía de humo' <<<"$pagina"
+  test -n "$(csp /tmp/humo-cabeceras-guias)"
+  test "$(csp /tmp/humo-cabeceras-guias)" = "$(csp /tmp/humo-cabeceras)"
+  test "$(grep -o '<script' <<<"$pagina" | wc -l)" = "$(grep -oE '<script[^>]* nonce="[^"]+"' <<<"$pagina" | wc -l)"
+done
+test "$(curl -s -o /dev/null -w '%{http_code}' "$url/guias/no-existe")" = 404
+curl -fsS -D /tmp/humo-cabeceras-sw -o /dev/null "$url/guias/sw.js"
+grep -qi '^content-type: text/javascript' /tmp/humo-cabeceras-sw
+grep -qi '^service-worker-allowed: /guias\s*$' /tmp/humo-cabeceras-sw
+grep -qi '^cache-control: no-cache' /tmp/humo-cabeceras-sw
+
 for _ in $(seq 1 12); do
   [ "$(docker inspect -f '{{.State.Health.Status}}' "$nombre")" = healthy ] && break
   sleep 5
