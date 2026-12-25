@@ -27,9 +27,9 @@ export function error(estado: number, codigo: string, detalle: string): Response
 }
 
 // Lee el cuerpo por trozos y corta al pasar del límite: Content-Length puede faltar o mentir.
-export async function leerJson(req: Request): Promise<unknown> {
-  const demasiado = new ErrorApi(413, "demasiado_grande", `el cuerpo pasa de ${MAX_CUERPO} bytes`);
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_CUERPO) throw demasiado;
+export async function leerJson(req: Request, max = MAX_CUERPO): Promise<unknown> {
+  const demasiado = new ErrorApi(413, "demasiado_grande", `el cuerpo pasa de ${max} bytes`);
+  if (Number(req.headers.get("content-length") ?? 0) > max) throw demasiado;
   const lector = req.body?.getReader();
   if (lector === undefined) throw new ErrorApi(400, "json_invalido", "falta el cuerpo");
   const trozos: Uint8Array[] = [];
@@ -38,7 +38,7 @@ export async function leerJson(req: Request): Promise<unknown> {
     const { done, value } = await lector.read();
     if (done) break;
     total += value.byteLength;
-    if (total > MAX_CUERPO) {
+    if (total > max) {
       await lector.cancel();
       throw demasiado;
     }
