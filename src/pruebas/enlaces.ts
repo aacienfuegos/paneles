@@ -1,0 +1,37 @@
+// Un test por cada caso, en el esquema (esquema.test.ts) y al pintar (vista.test.tsx).
+export const ENLACES_RECHAZADOS = [
+  ["http:", "http://es.wikipedia.org/wiki/Coatlicue"],
+  ["javascript:", "javascript:alert(1)"],
+  ["data:", "data:text/html,<script>alert(1)</script>"],
+  ["usuario", "https://u@es.wikipedia.org/wiki/Coatlicue"],
+  ["usuario y contraseña", "https://u:p@es.wikipedia.org/wiki/Coatlicue"],
+  ["puerto", "https://es.wikipedia.org:8443/wiki/Coatlicue"],
+  ["host acabado en punto", "https://es.wikipedia.org./wiki/Coatlicue"],
+  ["host sin punto", "https://router/admin"],
+  ["IPv4", "https://192.168.20.18/api/guias"],
+  ["IPv4 en hexadecimal (0x7f.1)", "https://0x7f.1/"],
+  ["IPv4 como un entero", "https://2130706433/"],
+  ["IPv6", "https://[::1]/"],
+  ["IPv6 con IPv4 dentro", "https://[::ffff:192.168.1.1]/"],
+  [".lan", "https://paperclip.lan/api/issues"],
+  [".lan en mayúsculas", "https://NAS.LAN/"],
+  [".local", "https://impresora.local/"],
+  [".localhost", "https://app.localhost/"],
+  [".internal", "https://metadata.google.internal/computeMetadata/v1/"],
+  [".home.arpa", "https://router.home.arpa/"],
+  [".ts.net", "https://nas.tail1234.ts.net/"],
+  ["más de 500 caracteres", `https://es.wikipedia.org/${"a".repeat(480)}`],
+  ["texto que no es una URL", "no es una url"],
+] as const;
+
+export const MAPAS_RECHAZADOS = [
+  ["redirección de Google", "https://www.google.com/url?q=https://evil.com"],
+  ["redirección de maps.google.com", "https://maps.google.com/url?q=https://evil.com"],
+  ["otro dominio que empieza igual", "https://www.google.com.evil.com/maps"],
+  ["el host en la ruta", "https://evil.com/www.google.com/maps"],
+  ["host acabado en punto", "https://www.google.com./maps"],
+  ["ruta que solo empieza por /maps", "https://www.google.com/mapsx"],
+  ["google.com sin www", "https://google.com/maps"],
+  ["otro dominio", "https://evil.com/maps"],
+  ["http:", "http://www.google.com/maps"],
+] as const;
