@@ -63,6 +63,17 @@ no tiene el permiso `workflows`. Un cambio en un workflow se propone en `ci/work
   critical que no esté en `scripts/audit-exceptions.json` (por GHSA y paquete, con caducidad de 90 días
   como mucho).
 - `Imagen, prueba de humo y Trivy`: construye la imagen y la arranca como en el 102
-  (`scripts/humo-imagen.sh`).
-- `Publicar en ghcr.io`: solo en push a `main`, sube la imagen que pasó la prueba. Es el único job con
-  `packages: write`.
+  (`scripts/humo-imagen.sh`). La imagen lleva la etiqueta `com.acienfuegos.migraciones`, copiada de
+  `migraciones.sha256`: el sha256 de la lista de migraciones (id y SQL, en orden). Al añadir o cambiar una
+  migración, `src/nucleo/bd.test.ts` falla y dice el valor que hay que poner en el fichero.
+- `Publicar en ghcr.io`: solo en push a `main`, sube la imagen que pasó la prueba y firma con
+  `actions/attest` el digest que ha dado el `docker push` de `latest`; la atestación queda en GitHub y en
+  `ghcr.io`. Es el único job con `packages: write` e `id-token: write`, y no lleva `checkout` ni ejecuta nada
+  del repo o de la imagen. Para comprobar un digest antes de desplegarlo:
+
+  ```bash
+  gh attestation verify oci://ghcr.io/aacienfuegos/paneles@sha256:<digest> \
+    --repo aacienfuegos/paneles \
+    --signer-workflow aacienfuegos/paneles/.github/workflows/ci.yml \
+    --source-ref refs/heads/main
+  ```
