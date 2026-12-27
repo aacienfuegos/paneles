@@ -1,5 +1,5 @@
-# node:26-alpine del 2026-11-11. Para actualizarla, el digest nuevo y su fecha en el mismo PR.
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS base
+# node:26-alpine (Node 26.15.1) del 2026-12-17. Para actualizarla, el digest nuevo y su fecha en el mismo PR.
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
 RUN apk upgrade --no-cache && apk add --no-cache libc6-compat
 
 # python3, make y g++: npm invoca node-gyp al instalar better-sqlite3 aunque traiga binarios. Solo aquí.
