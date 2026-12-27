@@ -33,6 +33,8 @@ const NUCLEO: readonly Migracion[] = [
   },
 ];
 
+export const MIGRACIONES: readonly Migracion[] = [...NUCLEO, ...MODULOS.flatMap((m) => m.migraciones)];
+
 // La instrumentación y las rutas se empaquetan por separado: sin la caché global cada una abriría su conexión.
 const cache = globalThis as typeof globalThis & { panelesBd?: Bd };
 
@@ -53,7 +55,7 @@ export function abrir(ruta: string): Bd {
   bd.pragma("journal_mode = WAL");
   bd.pragma("foreign_keys = ON");
   bd.pragma("busy_timeout = 5000");
-  migrar(bd, [...NUCLEO, ...MODULOS.flatMap((m) => m.migraciones)]);
+  migrar(bd, MIGRACIONES);
   return bd;
 }
 

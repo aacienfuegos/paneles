@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 import { GET } from "@/app/api/health/route";
-import { migrar } from "@/nucleo/bd";
+import { MIGRACIONES, migrar } from "@/nucleo/bd";
 
 describe("migrar", () => {
   it("aplica cada migración una sola vez", () => {
@@ -17,6 +19,14 @@ describe("migrar", () => {
     expect(() => migrar(bd, [{ id: "rota-001", sql: "CREATE TABLE t (x); NO ES SQL" }])).toThrow();
     expect(bd.prepare("SELECT count(*) FROM migraciones").pluck().get()).toBe(0);
     expect(bd.prepare("SELECT count(*) FROM sqlite_master WHERE name = 't'").pluck().get()).toBe(0);
+  });
+});
+
+describe("migraciones.sha256", () => {
+  it("es el hash de la lista de migraciones", () => {
+    const lista = JSON.stringify(MIGRACIONES.map(({ id, sql }) => [id, sql]));
+    const hash = createHash("sha256").update(lista).digest("hex");
+    expect(readFileSync("migraciones.sha256", "utf8"), `migraciones.sha256 tiene que contener ${hash}`).toBe(`${hash}\n`);
   });
 });
 
